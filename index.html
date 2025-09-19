@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Cadastro de Projetos - Gov.br</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #e8f2ff 100%);
+            min-height: 100vh;
+            color: #1e3a8a;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(30, 58, 138, 0.3);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: 12px 12px 0 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 0;
+            overflow: hidden;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 1rem 2rem;
+            background: #f8fafc;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #64748b;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab.active {
+            background: white;
+            color: #1e3a8a;
+            border-bottom-color: #3b82f6;
+        }
+
+        .tab:hover {
+            background: #e2e8f0;
+            color: #1e3a8a;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 2rem;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #1e3a8a;
+        }
+
+        .required {
+            color: #dc2626;
+        }
+
+        input, select, textarea {
+            padding: 0.75rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .btn {
+            padding: 0.875rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #1e3a8a 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f8fafc;
+            color: #64748b;
+            border: 2px solid #e2e8f0;
+        }
+
+        .btn-secondary:hover {
+            background: #e2e8f0;
+            color: #1e3a8a;
+        }
+
+        .success-message {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .projects-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .projects-count {
+            background: linear-gradient(135deg, #3b82f6 0%, #1e3a8a 100%);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .sort-controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .sort-controls select {
+            padding: 0.5rem;
+            border-radius: 6px;
+            border: 2px solid #e2e8f0;
+        }
+
+        .projects-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .projects-table th {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            color: white;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .projects-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .projects-table tr {
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .projects-table tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .badge-priority-alta {
+            background: #fca5a5;
+            color: #991b1b;
+        }
+
+        .badge-priority-media {
+            background: #fed7aa;
+            color: #c2410c;
+        }
+
+        .badge-priority-baixa {
+            background: #bbf7d0;
+            color: #166534;
+        }
+
+        .badge-etapa {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #64748b;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        /* Date Picker Styles */
+        .date-input-container {
+            position: relative;
+        }
+
+        .date-input-container input {
+            padding-right: 2.5rem;
+        }
+
+        .date-input-container::after {
+            content: "📅";
+            position: absolute;
+            right: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+            font-size: 1rem;
+            color: #64748b;
+        }
+
+        .date-picker {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            display: none;
+        }
+
+        .date-picker-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .date-picker-nav {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 4px;
+            color: #1e3a8a;
+        }
+
+        .date-picker-nav:hover {
+            background: #e2e8f0;
+        }
+
+        .date-picker-title {
+            font-weight: 600;
+            color: #1e3a8a;
+        }
+
+        .date-picker-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 1px;
+            background: #e2e8f0;
+        }
+
+        .date-picker-day-header {
+            background: #f8fafc;
+            padding: 0.5rem;
+            text-align: center;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #64748b;
+        }
+
+        .date-picker-day {
+            background: white;
+            padding: 0.75rem;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .date-picker-day:hover {
+            background: #e2e8f0;
+        }
+
+        .date-picker-day.selected {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .date-picker-day.other-month {
+            color: #cbd5e1;
+        }
+
+        .date-picker-day.today {
+            background: #dbeafe;
+            color: #1e40af;
+            font-weight: 600;
+        }
+
+        /* Etapas com datas */
+        .etapas-section {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: #f8fafc;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .etapas-section h3 {
+            margin-bottom: 1rem;
+            color: #1e3a8a;
+            font-size: 1.2rem;
+        }
+
+        .etapa-item {
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .etapa-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .etapa-radio {
+            margin-right: 0.5rem;
+        }
+
+        .etapa-label {
+            font-weight: 600;
+            color: #1e3a8a;
+        }
+
+        .etapa-dates {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .projects-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: stretch;
+            }
+
+            .sort-controls {
+                flex-wrap: wrap;
+            }
+
+            .projects-table {
+                font-size: 0.875rem;
+            }
+
+            .etapa-dates {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Sistema de Cadastro de Projetos</h1>
+        <p>Gestão de Projetos Governamentais - Portal Gov.br</p>
+    </div>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('cadastro')">Cadastro</button>
+            <button class="tab" onclick="switchTab('lista')">Lista de Projetos</button>
+            <button class="tab" id="tab-edicao" onclick="switchTab('edicao')" style="display: none;">Edição</button>
+        </div>
+
+        <!-- ABA CADASTRO -->
+        <div id="cadastro" class="tab-content active">
+            <div class="success-message" id="success-message">
+                Projeto cadastrado com sucesso!
+            </div>
+
+            <form id="projeto-form">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="nome">Nome do Projeto <span class="required">*</span></label>
+                        <input type="text" id="nome" name="nome" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="area">Área Responsável <span class="required">*</span></label>
+                        <input type="text" id="area" name="area" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="orgao">Órgão <span class="required">*</span></label>
+                        <input type="text" id="orgao" name="orgao" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ppa">PPA <span class="required">*</span></label>
+                        <input type="text" id="ppa" name="ppa" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="responsavel">Pessoa Responsável <span class="required">*</span></label>
+                        <input type="text" id="responsavel" name="responsavel" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="prioridade">Prioridade (1-10) <span class="required">*</span></label>
+                        <input type="number" id="prioridade" name="prioridade" min="1" max="10" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dataInicio">Data de Início <span class="required">*</span></label>
+                        <div class="date-input-container">
+                            <input type="text" id="dataInicio" name="dataInicio" placeholder="DD/MM/YYYY" required>
+                            <div class="date-picker" id="datePickerdataInicio"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dataEntrega">Data de Entrega <span class="required">*</span></label>
+                        <div class="date-input-container">
+                            <input type="text" id="dataEntrega" name="dataEntrega" placeholder="DD/MM/YYYY" required>
+                            <div class="date-picker" id="datePickerdataEntrega"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="descricao">Descrição <span class="required">*</span></label>
+                        <textarea id="descricao" name="descricao" required></textarea>
+                    </div>
+                </div>
+
+                <div class="etapas-section">
+                    <h3>Etapas do Projeto</h3>
+                    
+                    <div class="etapa-item">
+                        <div class="etapa-header">
+                            <input type="radio" id="prospecção" name="etapa" value="prospecção" class="etapa-radio" required>
+                            <label for="prospecção" class="etapa-label">Prospecção</label>
+                        </div>
+                        <div class="etapa-dates">
+                            <div class="form-group">
+                                <label for="prospeccao-inicio">Data de Início (Opcional)</label>
+                                <div class="date-input-container">
+                                    <input type="text" id="prospeccao-inicio" name="prospeccao-inicio" placeholder="DD/MM/YYYY">
+                                    <div class="date-picker" id="datePickerprospeccaoinicio"></div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="prospeccao-fim">Data de Fim (Opcional)</label>
+                                <div class="date-input-container">
+                                    <input type="text" id="prospeccao-fim" name="prospeccao-fim" placeholder="DD/MM/YYYY">
+                                    <div class="date-picker" id="datePickerprospeccaofim"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="etapa-item">
+                        <div class="etapa-header">
+                            <input type="radio" id="estruturação" name="etapa" value="estruturação" class="etapa-radio">
+                            <label for="estruturação" class="etapa-label">Estruturação</label>
+                        </div>
+                        <div class="etapa-dates">
+                            <div class="form-group">
+                                <label for="estruturacao-inicio">Data de Início (Opcional)</label>
+                                <div class="date-input-container">
+                                    <input type="text" id="estruturacao-inicio" name="estruturacao-inicio" placeholder="DD/MM/YYYY">
+                                    <div class="date-picker" id="datePickerestruturacaoinicio"></div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="estruturacao-fim">Data de Fim (Opcional)</label>
+                                <div class="date-input-container">
+                                    <input type="text" id="estruturacao-fim" name="estruturacao-fim" placeholder="DD/MM/YYYY">
+                                    <div class="date-picker" id="datePickerestruturacaofim"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="etapa-item">
+                        <div class="etapa-header">
+                            <input type="radio" id="experimentação" name="etapa" value="experimentação" class="etapa-radio">
+                            <label for="experimentação" class="etapa-label">Experimentação</label>
+                        </div>
+                        <div class="etapa-dates">
+                            <div class="form-group">
+                                <label for="experimentacao-inicio">Data de Início (Opcional)</label>
+                                <div class="date-input-container">
+                                    <input type="text" id="experimentacao-inicio" name="experimentacao-inicio" placeholder="DD/MM/YYYY">
+                                    <div class="date-picker" id="datePickerexperimentacaoinicio"></div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="experimentacao-fim">Data de Fim (Opcional)</label>
+                                <div class="date-input-container">
+                                    <input type="text" id="experimentacao-fim" name="experimentacao-fim" placeholder="DD/MM/YYYY">
+                                    <div class="date-picker" id="datePickerexperimentacaofim"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="etapa-item">
+                        <div class="etapa-header">
+                            <input type="radio" id="implementação" name="etapa" value="implementação" class="etapa-radio">
+                            <label for="implementação" class="etapa-label">Implementação</label>
+                        </div>
+                        <div class="etapa-dates">
+                            <div class="form-group">
+                                <label for="implementacao-inicio">Data de Início (Opcional)</label>
+                                <div class="date-input-container">
+                                    <input type="text" id="implementacao-inicio" name="implementacao-inicio" placeholder="DD/MM/YYYY">
+                                    <div class="date-picker" id="datePickerimplementacaoinicio"></div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="implementacao-fim">Data de Fim (Opcional)</label>
+                                <div class="date-input-container">
+                                    <input type="text" id="implementacao-fim" name="implementacao-fim" placeholder="DD/MM/YYYY">
+                                    <div class="date-picker" id="datePickerimplementacaofim"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Cadastrar Projeto</button>
+            </form>
+        </div>
+
+        <!-- ABA LISTA -->
+        <div id="lista" class="tab-content">
+            <div class="projects-header">
+                <div class="projects-count">
+                    <span id="projects-count">0 projetos cadastrados</span>
+                </div>
+                <div class="sort-controls">
+                    <label for="sort-field">Ordenar por:</label>
+                    <select id="sort-field" onchange="sortProjects()">
+                        <option value="dataCriacao">Data de Criação</option>
+                        <option value="nome">Nome</option>
+                        <option value="prioridade">Prioridade</option>
+                    </select>
+                    <select id="sort-order" onchange="sortProjects()">
+                        <option value="desc">Decrescente</option>
+                        <option value="asc">Crescente</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="projects-container">
+                <div class="empty-state">
+                    <h3>Nenhum projeto cadastrado</h3>
+                    <p>Clique na aba "Cadastro" para adicionar seu primeiro projeto.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ABA EDIÇÃO -->
+        <div id="edicao" class="tab-content">
+            <div class="success-message" id="edit-success-message">
+                Projeto editado com sucesso!
+            </div>
+
+            <div style="margin-bottom: 1rem;">
+                <button type="button" class="btn btn-secondary" onclick="voltarParaLista()">← Voltar para Lista</button>
+            </div>
+
+            <form id="edit-projeto-form">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="edit-nome">Nome do Projeto <span class="required">*</span></label>
+                        <input type="text" id="edit-nome" name="nome" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit-area">Área Responsável <span class="required">*</span></label>
+                        <input type="text" id="edit-area" name="area" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit-orgao">Órgão <span class="required">*</span></label>
+                        <input type="text" id="edit-orgao" name="orgao" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit-ppa">PPA <span class="required">*</span></label>
+                        <input type="text" id="edit-ppa" name="ppa" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit-responsavel">Pessoa Responsável <span class="required">*</span></label>
+                        <input type="text" id="edit-responsavel" name="responsavel" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit-prioridade">Prioridade (1-10) <span class="required">*</span></label>
+                        <input type="number" id="edit-prioridade" name="prioridade" min="1" max="10" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit-dataInicio">Data de Início <span class="required">*</span></label>
+                        <div class="date-input-container">
+                            <input type="text" id="edit-dataInicio" name="dataInicio" placeholder="DD/MM/YYYY" required>
+                            <div class="date-picker" id="datePickereditdataInicio"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit-dataEntrega">Data de Entrega <span class="required">*</span></label>
+                        <div class="date-input-container">
+                            <input type="text" id="edit-dataEntrega" name="dataEntrega" placeholder="DD/MM/YYYY" required>
+                            <div class="date-picker" id="datePickereditdataEntrega"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="edit-descricao">Descrição <span class="required">*</span></label>
+                        <textarea id="edit-descricao" name="descricao" required></textarea>
+                    </div>
+                </div>
+
+                <div class="etapas-section">
+                    <h3>Etapas do Projeto</h3>
+                    
+                    <div class="etapa-item">
+                        <div class="etapa-header">
+                            <input type="radio" id="edit-prospecção" name="etapa" value="prospecção" class="etapa-radio" required>
+                            <label for="edit-prospecção" class="etapa-label">Prospecção</label>
+                        </div>
+                        <div class="etapa-dates">
+                            <div class="form-group">
+                                <label for="edit-prospeccao-inicio">Data de Início (Opcional)</label>
+                                <div class="date-input-container">
+                                    <input type="text" id="edit-prospeccao-inicio" name="prospeccao-inicio" placeholder="DD/MM/YYYY">
+                                    <div class="date-picker" id="datePickereditprospeccaoinicio"></div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-prospeccao-fim">Data de Fim (Opcional)</label>
+                                <div class="date-input-container">
+                                    <input type="text" id="edit-prospeccao-fim" name="prospeccao-fim" placeholder="DD/MM/YYYY">
+                                    <div class="date-picker" id="datePickereditprospeccaofim"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="etapa-item">
+                        <div class="etapa-header">
+                            <input type="radio" id="edit-estruturação" name="etapa" value="estruturação" class="etapa-radio">
+                            <label for="edit-estruturação" class="etapa-label">Estruturação</label>
+                        </div>
+                        <div class="etapa-dates">
+                            <div class="form-group">
+                                <label for="edit-estruturacao-inicio">Data de Início (Opcional)</label>
+                                <div class="date-input-container">
+                                    <input type="text" id="edit-estruturacao-inicio" name="estruturacao-inicio" placeholder="DD/MM/YYYY">
+                                    <div class="date-picker" id="datePickereditestruturacaoinicio"></div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-estruturacao-fim">Data de Fim (Opcional)</label>
+                                <div class="date-input-container">
+                                    <input type="text" id="edit-estruturacao-fim" name="estruturacao-fim" placeholder="DD/MM/YYYY">
+                                    <div class="date-picker" id="datePickereditestruturacaofim"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="etapa-item">
+                        <div class="etapa-header">
+                            <input type="radio" id="edit-experimentação" name="etapa" value="experimentação" class="etapa-radio">
+                            <label for="edit-experimentação" class="etapa-label">Experimentação</label>
+                        </div>
+                        <div class="etapa-dates">
+                            <div class="form-group">
+                                <label for="edit-experimentacao-inicio">Data de Início (Opcional)</label>
+                                <div class="date-input-container">
+                                    <input type="text" id="edit-experimentacao-inicio" name="experimentacao-inicio" placeholder="DD/MM/YYYY">
+                                    <div class="date-picker" id="datePickereditexperimentacaoinicio"></div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-experimentacao-fim">Data de Fim (Opcional)</label>
+                                <div class="date-input-container">
+                                    <input type="text" id="edit-experimentacao-fim" name="experimentacao-fim" placeholder="DD/MM/YYYY">
+                                    <div class="date-picker" id="datePickereditexperimentacaofim"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="etapa-item">
+                        <div class="etapa-header">
+                            <input type="radio" id="edit-implementação" name="etapa" value="implementação" class="etapa-radio">
+                            <label for="edit-implementação" class="etapa-label">Implementação</label>
+                        </div>
+                        <div class="etapa-dates">
+                            <div class="form-group">
+                                <label for="edit-implementacao-inicio">Data de Início (Opcional)</label>
+                                <div class="date-input-container">
+                                    <input type="text" id="edit-implementacao-inicio" name="implementacao-inicio" placeholder="DD/MM/YYYY">
+                                    <div class="date-picker" id="datePickereditimplementacaoinicio"></div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-implementacao-fim">Data de Fim (Opcional)</label>
+                                <div class="date-input-container">
+                                    <input type="text" id="edit-implementacao-fim" name="implementacao-fim" placeholder="DD/MM/YYYY">
+                                    <div class="date-picker" id="datePickereditimplementacaofim"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 1rem;">
+                    <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+                    <button type="button" class="btn btn-secondary" onclick="cancelarEdicao()">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let projetos = JSON.parse(localStorage.getItem('projetos')) || [];
+        let editingProjectId = null;
+        let currentDatePicker = null;
+
+        // Classe do DatePicker
+        class DatePicker {
+            constructor(inputElement, pickerElement) {
+                this.input = inputElement;
+                this.picker = pickerElement;
+                this.currentMonth = new Date().getMonth();
+                this.currentYear = new Date().getFullYear();
+                this.selectedDate = null;
+                
+                this.init();
+            }
+
+            init() {
+                this.input.addEventListener('click', () => this.show());
+                document.addEventListener('click', (e) => {
+                    if (!this.input.contains(e.target) && !this.picker.contains(e.target)) {
+                        this.hide();
+                    }
+                });
+                this.render();
+            }
+
+            show() {
+                // Esconder outros date pickers
+                document.querySelectorAll('.date-picker').forEach(picker => {
+                    picker.style.display = 'none';
+                });
+                this.picker.style.display = 'block';
+                currentDatePicker = this;
+            }
+
+            hide() {
+                this.picker.style.display = 'none';
+                if (currentDatePicker === this) {
+                    currentDatePicker = null;
+                }
+            }
+
+            render() {
+                const monthNames = [
+                    'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+                    'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+                ];
+
+                const dayNames = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+                this.picker.innerHTML = `
+                    <div class="date-picker-header">
+                        <button type="button" class="date-picker-nav" onclick="datePickers['${this.input.id}'].previousMonth()">‹</button>
+                        <div class="date-picker-title">${monthNames[this.currentMonth]} ${this.currentYear}</div>
+                        <button type="button" class="date-picker-nav" onclick="datePickers['${this.input.id}'].nextMonth()">›</button>
+                    </div>
+                    <div class="date-picker-grid">
+                        ${dayNames.map(day => `<div class="date-picker-day-header">${day}</div>`).join('')}
+                        ${this.generateCalendarDays()}
+                    </div>
+                `;
+            }
+
+            generateCalendarDays() {
+                const firstDay = new Date(this.currentYear, this.currentMonth, 1);
+                const lastDay = new Date(this.currentYear, this.currentMonth + 1, 0);
+                const daysInMonth = lastDay.getDate();
+                const startingDayOfWeek = firstDay.getDay();
+                
+                const today = new Date();
+                let days = '';
+
+                // Dias do mês anterior
+                const prevMonth = new Date(this.currentYear, this.currentMonth - 1, 0);
+                for (let i = startingDayOfWeek - 1; i >= 0; i--) {
+                    const day = prevMonth.getDate() - i;
+                    days += `<div class="date-picker-day other-month" onclick="datePickers['${this.input.id}'].selectDate(${day}, ${this.currentMonth - 1}, ${this.currentYear})">${day}</div>`;
+                }
+
+                // Dias do mês atual
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const isToday = today.getDate() === day && today.getMonth() === this.currentMonth && today.getFullYear() === this.currentYear;
+                    const isSelected = this.selectedDate && 
+                        this.selectedDate.getDate() === day && 
+                        this.selectedDate.getMonth() === this.currentMonth && 
+                        this.selectedDate.getFullYear() === this.currentYear;
+                    
+                    let classes = 'date-picker-day';
+                    if (isToday) classes += ' today';
+                    if (isSelected) classes += ' selected';
+                    
+                    days += `<div class="${classes}" onclick="datePickers['${this.input.id}'].selectDate(${day}, ${this.currentMonth}, ${this.currentYear})">${day}</div>`;
+                }
+
+                // Dias do próximo mês
+                const totalCells = Math.ceil((startingDayOfWeek + daysInMonth) / 7) * 7;
+                const remainingCells = totalCells - (startingDayOfWeek + daysInMonth);
+                for (let day = 1; day <= remainingCells; day++) {
+                    days += `<div class="date-picker-day other-month" onclick="datePickers['${this.input.id}'].selectDate(${day}, ${this.currentMonth + 1}, ${this.currentYear})">${day}</div>`;
+                }
+
+                return days;
+            }
+
+            selectDate(day, month, year) {
+                this.selectedDate = new Date(year, month, day);
+                this.currentMonth = month;
+                this.currentYear = year;
+                
+                const formattedDate = this.formatDate(this.selectedDate);
+                this.input.value = formattedDate;
+                
+                this.render();
+                this.hide();
+            }
+
+            formatDate(date) {
+                const day = String(date.getDate()).padStart(2, '0');
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const year = date.getFullYear();
+                return `${day}/${month}/${year}`;
+            }
+
+            previousMonth() {
+                this.currentMonth--;
+                if (this.currentMonth < 0) {
+                    this.currentMonth = 11;
+                    this.currentYear--;
+                }
+                this.render();
+            }
+
+            nextMonth() {
+                this.currentMonth++;
+                if (this.currentMonth > 11) {
+                    this.currentMonth = 0;
+                    this.currentYear++;
+                }
+                this.render();
+            }
+        }
+
+        // Objeto para armazenar instâncias dos date pickers
+        const datePickers = {};
+
+        // Inicializar date pickers
+        function initDatePickers() {
+            const dateInputs = [
+                'dataInicio', 'dataEntrega',
+                'prospeccao-inicio', 'prospeccao-fim',
+                'estruturacao-inicio', 'estruturacao-fim', 
+                'experimentacao-inicio', 'experimentacao-fim',
+                'implementacao-inicio', 'implementacao-fim',
+                'edit-dataInicio', 'edit-dataEntrega',
+                'edit-prospeccao-inicio', 'edit-prospeccao-fim',
+                'edit-estruturacao-inicio', 'edit-estruturacao-fim',
+                'edit-experimentacao-inicio', 'edit-experimentacao-fim',
+                'edit-implementacao-inicio', 'edit-implementacao-fim'
+            ];
+
+            dateInputs.forEach(inputId => {
+                const input = document.getElementById(inputId);
+                const pickerId = 'datePicker' + inputId.replace(/-/g, '');
+                const picker = document.getElementById(pickerId);
+                
+                if (input && picker) {
+                    datePickers[inputId] = new DatePicker(input, picker);
+                    
+                    // Adicionar máscara de data manual
+                    input.addEventListener('input', function(e) {
+                        let value = e.target.value.replace(/\D/g, '');
+                        if (value.length >= 2) {
+                            value = value.substring(0, 2) + '/' + value.substring(2);
+                        }
+                        if (value.length >= 5) {
+                            value = value.substring(0, 5) + '/' + value.substring(5, 9);
+                        }
+                        e.target.value = value;
+                    });
+                } else {
+                    console.warn(`Elemento não encontrado: input=${inputId}, picker=${pickerId}`);
+                }
+            });
+        }
+
+        // Função para gerar ID único
+        function generateProjectId() {
+            const existingIds = projetos.map(p => parseInt(p.id.split('-')[1]));
+            const nextNumber = existingIds.length > 0 ? Math.max(...existingIds) + 1 : 1;
+            return `PROJ-${String(nextNumber).padStart(4, '0')}`;
+        }
+
+        // Função para validar data
+        function isValidDate(dateString) {
+            if (!dateString) return true; // Campos opcionais podem estar vazios
+            const regex = /^\d{2}\/\d{2}\/\d{4}$/;
+            if (!regex.test(dateString)) return false;
+            
+            const [day, month, year] = dateString.split('/').map(Number);
+            const date = new Date(year, month - 1, day);
+            
+            return date.getDate() === day && 
+                   date.getMonth() === month - 1 && 
+                   date.getFullYear() === year;
+        }
+
+        // Função para comparar datas
+        function isDateAfter(dateString1, dateString2) {
+            if (!dateString1 || !dateString2) return true;
+            
+            const [day1, month1, year1] = dateString1.split('/').map(Number);
+            const [day2, month2, year2] = dateString2.split('/').map(Number);
+            
+            const date1 = new Date(year1, month1 - 1, day1);
+            const date2 = new Date(year2, month2 - 1, day2);
+            
+            return date1 >= date2;
+        }
+
+        // Função para trocar de aba
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            document.querySelector(`[onclick="switchTab('${tabName}')"]`).classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+            
+            if (tabName === 'lista') {
+                renderProjectsList();
+            }
+        }
+
+        // Event listener para o formulário de cadastro
+        document.getElementById('projeto-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            
+            // Validações
+            const dataInicio = formData.get('dataInicio');
+            const dataEntrega = formData.get('dataEntrega');
+            
+            if (!isValidDate(dataInicio) || !isValidDate(dataEntrega)) {
+                alert('Por favor, insira datas válidas no formato DD/MM/YYYY.');
+                return;
+            }
+            
+            if (!isDateAfter(dataEntrega, dataInicio)) {
+                alert('A data de entrega deve ser posterior à data de início.');
+                return;
+            }
+
+            // Validar datas das etapas
+            const etapas = ['prospeccao', 'estruturacao', 'experimentacao', 'implementacao'];
+            for (const etapa of etapas) {
+                const inicio = formData.get(`${etapa}-inicio`);
+                const fim = formData.get(`${etapa}-fim`);
+                
+                if (inicio && !isValidDate(inicio)) {
+                    alert(`Data de início da etapa ${etapa} inválida.`);
+                    return;
+                }
+                
+                if (fim && !isValidDate(fim)) {
+                    alert(`Data de fim da etapa ${etapa} inválida.`);
+                    return;
+                }
+                
+                if (inicio && fim && !isDateAfter(fim, inicio)) {
+                    alert(`Na etapa ${etapa}, a data de fim deve ser posterior à data de início.`);
+                    return;
+                }
+            }
+            
+            // Criar objeto do projeto
+            const projeto = {
+                id: generateProjectId(),
+                nome: formData.get('nome'),
+                area: formData.get('area'),
+                orgao: formData.get('orgao'),
+                ppa: formData.get('ppa'),
+                responsavel: formData.get('responsavel'),
+                descricao: formData.get('descricao'),
+                dataInicio: formData.get('dataInicio'),
+                dataEntrega: formData.get('dataEntrega'),
+                etapa: formData.get('etapa'),
+                prioridade: parseInt(formData.get('prioridade')),
+                dataCriacao: new Date().toISOString(),
+                etapas: {
+                    prospeccao: {
+                        inicio: formData.get('prospeccao-inicio') || null,
+                        fim: formData.get('prospeccao-fim') || null
+                    },
+                    estruturacao: {
+                        inicio: formData.get('estruturacao-inicio') || null,
+                        fim: formData.get('estruturacao-fim') || null
+                    },
+                    experimentacao: {
+                        inicio: formData.get('experimentacao-inicio') || null,
+                        fim: formData.get('experimentacao-fim') || null
+                    },
+                    implementacao: {
+                        inicio: formData.get('implementacao-inicio') || null,
+                        fim: formData.get('implementacao-fim') || null
+                    }
+                }
+            };
+            
+            // Salvar no localStorage
+            projetos.push(projeto);
+            localStorage.setItem('projetos', JSON.stringify(projetos));
+            
+            // Mostrar mensagem de sucesso
+            document.getElementById('success-message').style.display = 'block';
+            setTimeout(() => {
+                document.getElementById('success-message').style.display = 'none';
+            }, 3000);
+            
+            // Limpar formulário
+            this.reset();
+            
+            // Limpar campos de data dos date pickers
+            Object.values(datePickers).forEach(picker => {
+                if (picker.input.id.includes('edit-') === false) {
+                    picker.selectedDate = null;
+                    picker.input.value = '';
+                }
+            });
+        });
+
+        // Event listener para o formulário de edição
+        document.getElementById('edit-projeto-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            
+            // Validações
+            const dataInicio = formData.get('dataInicio');
+            const dataEntrega = formData.get('dataEntrega');
+            
+            if (!isValidDate(dataInicio) || !isValidDate(dataEntrega)) {
+                alert('Por favor, insira datas válidas no formato DD/MM/YYYY.');
+                return;
+            }
+            
+            if (!isDateAfter(dataEntrega, dataInicio)) {
+                alert('A data de entrega deve ser posterior à data de início.');
+                return;
+            }
+
+            // Validar datas das etapas
+            const etapas = ['prospeccao', 'estruturacao', 'experimentacao', 'implementacao'];
+            for (const etapa of etapas) {
+                const inicio = formData.get(`${etapa}-inicio`);
+                const fim = formData.get(`${etapa}-fim`);
+                
+                if (inicio && !isValidDate(inicio)) {
+                    alert(`Data de início da etapa ${etapa} inválida.`);
+                    return;
+                }
+                
+                if (fim && !isValidDate(fim)) {
+                    alert(`Data de fim da etapa ${etapa} inválida.`);
+                    return;
+                }
+                
+                if (inicio && fim && !isDateAfter(fim, inicio)) {
+                    alert(`Na etapa ${etapa}, a data de fim deve ser posterior à data de início.`);
+                    return;
+                }
+            }
+            
+            // Encontrar e atualizar o projeto
+            const projectIndex = projetos.findIndex(p => p.id === editingProjectId);
+            if (projectIndex !== -1) {
+                projetos[projectIndex] = {
+                    ...projetos[projectIndex],
+                    nome: formData.get('nome'),
+                    area: formData.get('area'),
+                    orgao: formData.get('orgao'),
+                    ppa: formData.get('ppa'),
+                    responsavel: formData.get('responsavel'),
+                    descricao: formData.get('descricao'),
+                    dataInicio: formData.get('dataInicio'),
+                    dataEntrega: formData.get('dataEntrega'),
+                    etapa: formData.get('etapa'),
+                    prioridade: parseInt(formData.get('prioridade')),
+                    etapas: {
+                        prospeccao: {
+                            inicio: formData.get('prospeccao-inicio') || null,
+                            fim: formData.get('prospeccao-fim') || null
+                        },
+                        estruturacao: {
+                            inicio: formData.get('estruturacao-inicio') || null,
+                            fim: formData.get('estruturacao-fim') || null
+                        },
+                        experimentacao: {
+                            inicio: formData.get('experimentacao-inicio') || null,
+                            fim: formData.get('experimentacao-fim') || null
+                        },
+                        implementacao: {
+                            inicio: formData.get('implementacao-inicio') || null,
+                            fim: formData.get('implementacao-fim') || null
+                        }
+                    }
+                };
+                
+                localStorage.setItem('projetos', JSON.stringify(projetos));
+                
+                // Mostrar mensagem de sucesso
+                document.getElementById('edit-success-message').style.display = 'block';
+                setTimeout(() => {
+                    document.getElementById('edit-success-message').style.display = 'none';
+                }, 3000);
+            }
+        });
+
+        // Função para renderizar a lista de projetos
+        function renderProjectsList() {
+            const container = document.getElementById('projects-container');
+            const count = document.getElementById('projects-count');
+            
+            count.textContent = `${projetos.length} projeto${projetos.length !== 1 ? 's' : ''} cadastrado${projetos.length !== 1 ? 's' : ''}`;
+            
+            if (projetos.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <h3>Nenhum projeto cadastrado</h3>
+                        <p>Clique na aba "Cadastro" para adicionar seu primeiro projeto.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const sortedProjects = [...projetos].sort((a, b) => {
+                const field = document.getElementById('sort-field').value;
+                const order = document.getElementById('sort-order').value;
+                
+                let aValue = a[field];
+                let bValue = b[field];
+                
+                if (field === 'dataCriacao') {
+                    aValue = new Date(aValue);
+                    bValue = new Date(bValue);
+                }
+                
+                const comparison = aValue > bValue ? 1 : aValue < bValue ? -1 : 0;
+                return order === 'asc' ? comparison : -comparison;
+            });
+            
+            container.innerHTML = `
+                <table class="projects-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nome</th>
+                            <th>Área</th>
+                            <th>Responsável</th>
+                            <th>Etapa</th>
+                            <th>Prioridade</th>
+                            <th>Data de Entrega</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${sortedProjects.map(projeto => `
+                            <tr onclick="editProject('${projeto.id}')">
+                                <td>${projeto.id}</td>
+                                <td>${projeto.nome}</td>
+                                <td>${projeto.area}</td>
+                                <td>${projeto.responsavel}</td>
+                                <td><span class="badge badge-etapa">${projeto.etapa}</span></td>
+                                <td><span class="badge ${getPriorityClass(projeto.prioridade)}">${projeto.prioridade}</span></td>
+                                <td>${projeto.dataEntrega}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        // Função para obter classe da prioridade
+        function getPriorityClass(prioridade) {
+            if (prioridade >= 8) return 'badge-priority-alta';
+            if (prioridade >= 5) return 'badge-priority-media';
+            return 'badge-priority-baixa';
+        }
+
+        // Função para ordenar projetos
+        function sortProjects() {
+            renderProjectsList();
+        }
+
+        // Função para editar projeto
+        function editProject(projectId) {
+            const projeto = projetos.find(p => p.id === projectId);
+            if (!projeto) return;
+            
+            editingProjectId = projectId;
+            
+            // Preencher formulário de edição
+            document.getElementById('edit-nome').value = projeto.nome;
+            document.getElementById('edit-area').value = projeto.area;
+            document.getElementById('edit-orgao').value = projeto.orgao;
+            document.getElementById('edit-ppa').value = projeto.ppa;
+            document.getElementById('edit-responsavel').value = projeto.responsavel;
+            document.getElementById('edit-descricao').value = projeto.descricao;
+            document.getElementById('edit-dataInicio').value = projeto.dataInicio;
+            document.getElementById('edit-dataEntrega').value = projeto.dataEntrega;
+            document.getElementById('edit-prioridade').value = projeto.prioridade;
+            
+            // Selecionar etapa
+            document.querySelector(`input[name="etapa"][value="${projeto.etapa}"]`).checked = true;
+            
+            // Preencher datas das etapas se existirem
+            if (projeto.etapas) {
+                Object.keys(projeto.etapas).forEach(etapa => {
+                    const inicioInput = document.getElementById(`edit-${etapa}-inicio`);
+                    const fimInput = document.getElementById(`edit-${etapa}-fim`);
+                    
+                    if (inicioInput && projeto.etapas[etapa].inicio) {
+                        inicioInput.value = projeto.etapas[etapa].inicio;
+                    }
+                    if (fimInput && projeto.etapas[etapa].fim) {
+                        fimInput.value = projeto.etapas[etapa].fim;
+                    }
+                });
+            }
+            
+            // Mostrar aba de edição
+            document.getElementById('tab-edicao').style.display = 'block';
+            switchTab('edicao');
+        }
+
+        // Função para voltar para lista
+        function voltarParaLista() {
+            switchTab('lista');
+            document.getElementById('tab-edicao').style.display = 'none';
+            editingProjectId = null;
+        }
+
+        // Função para cancelar edição
+        function cancelarEdicao() {
+            voltarParaLista();
+        }
+
+        // Inicializar aplicação
+        document.addEventListener('DOMContentLoaded', function() {
+            initDatePickers();
+            renderProjectsList();
+        });
+    </script>
+</body>
+</html>
